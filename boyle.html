@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Hukum Gas Ideal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gas-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: move linear infinite;
+        }
+        
+        @keyframes move {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(var(--dx), var(--dy)); }
+            50% { transform: translate(var(--dx2), var(--dy2)); }
+            75% { transform: translate(var(--dx3), var(--dy3)); }
+            100% { transform: translate(0, 0); }
+        }
+        
+        .container-gas {
+            border: 3px solid #374151;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        
+        .piston {
+            background: linear-gradient(90deg, #6b7280 0%, #9ca3af 50%, #6b7280 100%);
+            border: 2px solid #374151;
+            position: relative;
+        }
+        
+        .piston::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 4px;
+            background: #374151;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-4xl font-bold text-center text-gray-800 mb-8">
+            🧪 Simulasi Hukum Gas Ideal
+        </h1>
+        
+        <!-- Tab Navigation -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white rounded-lg p-1 shadow-lg">
+                <button id="charlesTab" class="px-6 py-3 rounded-md font-semibold transition-all bg-blue-500 text-white">
+                    Hukum Charles
+                </button>
+                <button id="boyleTab" class="px-6 py-3 rounded-md font-semibold transition-all text-gray-600 hover:bg-gray-100">
+                    Hukum Boyle
+                </button>
+                <button id="gayLussacTab" class="px-6 py-3 rounded-md font-semibold transition-all text-gray-600 hover:bg-gray-100">
+                    Hukum Gay-Lussac
+                </button>
+            </div>
+        </div>
+
+        <!-- Charles Law Simulation -->
+        <div id="charlesLaw" class="simulation-panel">
+            <div class="bg-white rounded-xl shadow-xl p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Hukum Charles (V ∝ T)</h2>
+                <p class="text-gray-600 mb-6">Pada tekanan konstan, volume gas berbanding lurus dengan suhu absolut</p>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Suhu: <span id="charlesTemp">300</span> K (<span id="charlesCelsius">27</span>°C)
+                            </label>
+                            <input type="range" id="charlesTempSlider" min="200" max="500" value="300" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="font-semibold mb-2">Data:</h3>
+                            <p>Tekanan: 1 atm (konstan)</p>
+                            <p>Volume: <span id="charlesVolume">1.00</span> L</p>
+                            <p>Suhu: <span id="charlesTemp2">300</span> K</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="container-gas mb-4" style="width: 200px; height: 300px;" id="charlesContainer">
+                            <div class="piston" style="width: 100%; height: 20px; position: absolute; top: 0;"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 text-center">Silinder dengan piston bergerak</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boyle Law Simulation -->
+        <div id="boyleLaw" class="simulation-panel hidden">
+            <div class="bg-white rounded-xl shadow-xl p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Hukum Boyle (P × V = konstan)</h2>
+                <p class="text-gray-600 mb-6">Pada suhu konstan, tekanan gas berbanding terbalik dengan volume</p>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Tekanan: <span id="boylePressure">1.0</span> atm
+                            </label>
+                            <input type="range" id="boylePressureSlider" min="0.5" max="3.0" step="0.1" value="1.0" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="font-semibold mb-2">Data:</h3>
+                            <p>Tekanan: <span id="boylePressure2">1.0</span> atm</p>
+                            <p>Volume: <span id="boyleVolume">2.00</span> L</p>
+                            <p>Suhu: 300 K (konstan)</p>
+                            <p>P × V = <span id="boylePV">2.00</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="container-gas mb-4" style="width: 200px;" id="boyleContainer">
+                            <div class="piston" style="width: 100%; height: 30px; position: absolute; top: 0;" id="boylePiston"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 text-center">Tekanan berubah, volume menyesuaikan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gay-Lussac Law Simulation -->
+        <div id="gayLussacLaw" class="simulation-panel hidden">
+            <div class="bg-white rounded-xl shadow-xl p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Hukum Gay-Lussac (P ∝ T)</h2>
+                <p class="text-gray-600 mb-6">Pada volume konstan, tekanan gas berbanding lurus dengan suhu absolut</p>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Suhu: <span id="gayLussacTemp">300</span> K (<span id="gayLussacCelsius">27</span>°C)
+                            </label>
+                            <input type="range" id="gayLussacTempSlider" min="200" max="500" value="300" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="font-semibold mb-2">Data:</h3>
+                            <p>Tekanan: <span id="gayLussacPressure">1.00</span> atm</p>
+                            <p>Volume: 2.0 L (konstan)</p>
+                            <p>Suhu: <span id="gayLussacTemp2">300</span> K</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 rounded-lg" id="gayLussacIndicator">
+                            <p class="text-sm font-medium">Indikator Tekanan: <span id="pressureLevel">Normal</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="container-gas mb-4" style="width: 200px; height: 250px; position: relative;" id="gayLussacContainer">
+                            <!-- Fixed container - volume constant -->
+                        </div>
+                        <p class="text-sm text-gray-600 text-center">Wadah tertutup (volume konstan)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formula Reference -->
+        <div class="bg-white rounded-xl shadow-xl p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">📚 Rumus Hukum Gas</h3>
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-blue-800">Hukum Charles</h4>
+                    <p class="text-sm text-blue-600 mt-2">V₁/T₁ = V₂/T₂</p>
+                    <p class="text-xs text-blue-500 mt-1">P konstan</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-green-800">Hukum Boyle</h4>
+                    <p class="text-sm text-green-600 mt-2">P₁V₁ = P₂V₂</p>
+                    <p class="text-xs text-green-500 mt-1">T konstan</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-purple-800">Hukum Gay-Lussac</h4>
+                    <p class="text-sm text-purple-600 mt-2">P₁/T₁ = P₂/T₂</p>
+                    <p class="text-xs text-purple-500 mt-1">V konstan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        const tabs = ['charles', 'boyle', 'gayLussac'];
+        
+        function switchTab(activeTab) {
+            tabs.forEach(tab => {
+                const tabButton = document.getElementById(tab + 'Tab');
+                const panel = document.getElementById(tab + 'Law');
+                
+                if (tab === activeTab) {
+                    tabButton.className = 'px-6 py-3 rounded-md font-semibold transition-all bg-blue-500 text-white';
+                    panel.classList.remove('hidden');
+                } else {
+                    tabButton.className = 'px-6 py-3 rounded-md font-semibold transition-all text-gray-600 hover:bg-gray-100';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        // Tab event listeners
+        document.getElementById('charlesTab').addEventListener('click', () => switchTab('charles'));
+        document.getElementById('boyleTab').addEventListener('click', () => switchTab('boyle'));
+        document.getElementById('gayLussacTab').addEventListener('click', () => switchTab('gayLussac'));
+
+        // Gas particle animation
+        function createParticles(container, count, speed = 1) {
+            container.innerHTML = container.innerHTML.replace(/<div class="gas-particle".*?<\/div>/g, '');
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'gas-particle';
+                
+                const dx = (Math.random() - 0.5) * 180;
+                const dy = (Math.random() - 0.5) * 180;
+                const dx2 = (Math.random() - 0.5) * 180;
+                const dy2 = (Math.random() - 0.5) * 180;
+                const dx3 = (Math.random() - 0.5) * 180;
+                const dy3 = (Math.random() - 0.5) * 180;
+                
+                particle.style.cssText = `
+                    left: ${Math.random() * 90 + 5}%;
+                    top: ${Math.random() * 80 + 10}%;
+                    --dx: ${dx}px;
+                    --dy: ${dy}px;
+                    --dx2: ${dx2}px;
+                    --dy2: ${dy2}px;
+                    --dx3: ${dx3}px;
+                    --dy3: ${dy3}px;
+                    animation-duration: ${2 / speed}s;
+                    animation-delay: ${Math.random() * 2}s;
+                `;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Charles Law Simulation
+        const charlesTempSlider = document.getElementById('charlesTempSlider');
+        const charlesContainer = document.getElementById('charlesContainer');
+        
+        function updateCharles() {
+            const temp = parseInt(charlesTempSlider.value);
+            const celsius = temp - 273;
+            const volume = (temp / 300).toFixed(2); // V ∝ T
+            const containerHeight = 200 + (temp - 300) * 0.5; // Visual representation
+            
+            document.getElementById('charlesTemp').textContent = temp;
+            document.getElementById('charlesTemp2').textContent = temp;
+            document.getElementById('charlesCelsius').textContent = celsius;
+            document.getElementById('charlesVolume').textContent = volume;
+            
+            charlesContainer.style.height = Math.max(150, containerHeight) + 'px';
+            
+            // Update particle speed based on temperature
+            const particleCount = Math.floor(temp / 30);
+            const speed = temp / 300;
+            createParticles(charlesContainer, particleCount, speed);
+        }
+        
+        charlesTempSlider.addEventListener('input', updateCharles);
+        updateCharles();
+
+        // Boyle Law Simulation
+        const boylePressureSlider = document.getElementById('boylePressureSlider');
+        const boyleContainer = document.getElementById('boyleContainer');
+        const boylePiston = document.getElementById('boylePiston');
+        
+        function updateBoyle() {
+            const pressure = parseFloat(boylePressureSlider.value);
+            const volume = (2.0 / pressure).toFixed(2); // PV = constant (2.0)
+            const pv = (pressure * volume).toFixed(2);
+            const containerHeight = 100 + (volume * 50); // Visual representation
+            
+            document.getElementById('boylePressure').textContent = pressure.toFixed(1);
+            document.getElementById('boylePressure2').textContent = pressure.toFixed(1);
+            document.getElementById('boyleVolume').textContent = volume;
+            document.getElementById('boylePV').textContent = pv;
+            
+            boyleContainer.style.height = containerHeight + 'px';
+            
+            // Update particle density based on pressure
+            const particleCount = Math.floor(pressure * 15);
+            createParticles(boyleContainer, particleCount, pressure);
+        }
+        
+        boylePressureSlider.addEventListener('input', updateBoyle);
+        updateBoyle();
+
+        // Gay-Lussac Law Simulation
+        const gayLussacTempSlider = document.getElementById('gayLussacTempSlider');
+        const gayLussacContainer = document.getElementById('gayLussacContainer');
+        const gayLussacIndicator = document.getElementById('gayLussacIndicator');
+        
+        function updateGayLussac() {
+            const temp = parseInt(gayLussacTempSlider.value);
+            const celsius = temp - 273;
+            const pressure = (temp / 300).toFixed(2); // P ∝ T
+            
+            document.getElementById('gayLussacTemp').textContent = temp;
+            document.getElementById('gayLussacTemp2').textContent = temp;
+            document.getElementById('gayLussacCelsius').textContent = celsius;
+            document.getElementById('gayLussacPressure').textContent = pressure;
+            
+            // Update pressure indicator
+            let level, bgColor;
+            if (pressure < 0.8) {
+                level = 'Rendah';
+                bgColor = 'bg-blue-100 text-blue-800';
+            } else if (pressure > 1.2) {
+                level = 'Tinggi';
+                bgColor = 'bg-red-100 text-red-800';
+            } else {
+                level = 'Normal';
+                bgColor = 'bg-green-100 text-green-800';
+            }
+            
+            document.getElementById('pressureLevel').textContent = level;
+            gayLussacIndicator.className = `mt-4 p-3 rounded-lg ${bgColor}`;
+            
+            // Update particle speed and color based on temperature/pressure
+            const particleCount = 20;
+            const speed = temp / 200;
+            
+            // Clear existing particles
+            gayLussacContainer.innerHTML = '';
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'gas-particle';
+                
+                // Color based on temperature
+                const hue = Math.max(0, Math.min(240, 240 - (temp - 200) * 0.8));
+                particle.style.background = `hsl(${hue}, 70%, 50%)`;
+                
+                const dx = (Math.random() - 0.5) * 160;
+                const dy = (Math.random() - 0.5) * 200;
+                const dx2 = (Math.random() - 0.5) * 160;
+                const dy2 = (Math.random() - 0.5) * 200;
+                const dx3 = (Math.random() - 0.5) * 160;
+                const dy3 = (Math.random() - 0.5) * 200;
+                
+                particle.style.cssText += `
+                    left: ${Math.random() * 85 + 5}%;
+                    top: ${Math.random() * 85 + 5}%;
+                    --dx: ${dx}px;
+                    --dy: ${dy}px;
+                    --dx2: ${dx2}px;
+                    --dy2: ${dy2}px;
+                    --dx3: ${dx3}px;
+                    --dy3: ${dy3}px;
+                    animation-duration: ${2 / speed}s;
+                    animation-delay: ${Math.random() * 2}s;
+                `;
+                
+                gayLussacContainer.appendChild(particle);
+            }
+        }
+        
+        gayLussacTempSlider.addEventListener('input', updateGayLussac);
+        updateGayLussac();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98413889b26efe07',t:'MTc1ODcwNTc4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
